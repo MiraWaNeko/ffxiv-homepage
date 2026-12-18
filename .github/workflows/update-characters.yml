@@ -39,6 +39,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Apply config from repository variable
+        # Set the CONFIG_JSON repository variable (Settings > Secrets and variables >
+        # Actions > Variables) to a JSON object to override config.js without editing it.
+        env:
+          CONFIG_OVERRIDE: ${{ vars.CONFIG_JSON }}
+        run: node apply-config.js config.js CONFIG
+
       - name: Restore cache and data from previous deployment
         continue-on-error: true
         run: |

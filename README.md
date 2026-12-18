@@ -28,11 +28,14 @@ git clone https://github.com/MiraWaNeko/ffxiv-homepage
 cd ffxiv-homepage
 ```
 
-### 2. Configure Your Site (config.js)
+### 2. Configure Your Site
 
-**This is the main file you need to edit!** All customization is centralized in `config.js`.
+All customization is centralized in `config.js`, which ships with default values. There are two ways to change them:
 
-Edit `config.js` and update the following:
+- **Set the `CONFIG_JSON` repository variable (recommended for forks):** put only the settings you want to change in the variable and leave `config.js` untouched. See [Configure with a Repository Variable](#configure-with-a-repository-variable) below.
+- **Edit `config.js` directly:** simplest when running locally, but your fork's copy can then conflict with upstream changes when you sync.
+
+The available settings are the same either way:
 
 #### Site Information
 ```javascript
@@ -43,27 +46,17 @@ site: {
 ```
 
 #### Character Information
-Add your FFXIV characters to the `characters` array:
+Add the Lodestone IDs of your FFXIV characters to the `characters` array:
 
 ```javascript
-characters: [
-  {
-    id: 'YOUR_CHARACTER_ID',
-    name: 'Character Name',
-    world: 'Server Name [Data Center]',
-    image: 'FULL_CHARACTER_IMAGE_URL'
-  }
-]
+characters: ['24921505', '24387385'],
 ```
 
 **Finding Your Character ID:**
 - Go to your character's Lodestone page (e.g., `https://na.finalfantasyxiv.com/lodestone/character/24921505/`)
 - The number in the URL is your character ID (`24921505` in this example)
 
-**Getting the Full Character Image:**
-- Visit your character's Lodestone page
-- Right-click on the character portrait and select "Copy Image Address"
-- Paste the full URL (it should end with `fl0.jpg?...`)
+The name, world and full portrait image are fetched from the Lodestone automatically.
 
 #### Lodestone Region
 ```javascript
@@ -102,6 +95,35 @@ deployment: {
 **Optional: Adding a Custom Favicon:**
 - Place a `favicon.svg` file in the root directory to customize your site's icon
 - The file should be an SVG format for best compatibility
+
+#### Configure with a Repository Variable
+
+Instead of editing `config.js`, you can put your settings in a GitHub repository variable. Your fork's files then stay identical to this repository, so **Sync fork** never runs into merge conflicts when updates come in.
+
+1. In your fork, go to **Settings → Secrets and variables → Actions → Variables** and click **New repository variable**.
+2. Name it `CONFIG_JSON`.
+3. Set its value to a JSON object containing only the settings you want to change, for example:
+
+   ```json
+   {
+     "site": { "title": "Your Name - FFXIV Characters" },
+     "characters": ["12345678", "87654321"],
+     "socialLinks": [
+       { "platform": "bluesky", "url": "https://bsky.app/profile/you.bsky.social", "label": "Bluesky" }
+     ],
+     "deployment": { "customDomain": null }
+   }
+   ```
+
+How the override is applied:
+- Objects are merged key by key, so `{"display": {"hideEmptyRelics": false}}` changes just that one option and keeps the rest.
+- Lists and single values replace the default outright. `characters` and `socialLinks` become exactly what you set.
+- Anything you leave out uses the value from the config file. New options added in later updates work in your fork without any changes from you.
+- The workflow fails with a clear error if the JSON is invalid. It shows a warning if a key doesn't exist in the defaults, which is usually a typo.
+
+Use a **variable**, not a secret. Nothing in the config is private, since it gets published with the site. Secrets also can't be viewed after saving, which makes them awkward to edit.
+
+The variable is only applied by the GitHub Actions workflows. When running locally, edit the config file directly.
 
 ### 3. Install Dependencies
 
